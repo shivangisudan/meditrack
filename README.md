@@ -45,8 +45,8 @@ java -cp out com.airtribe.meditrack.test.TestRunner    # 40 manual tests
 
 ```
 com.airtribe.meditrack
-├── Main.java                 entry point, reads the CLI switches
-├── cli/                      CliOptions, ClinicApplication (wiring), ConsoleMenu (the UI)
+├── Main.java                 entry point, the menu loop and the CLI switches
+├── cli/                      CliOptions, ClinicApplication (wiring), ConsoleMenu (the menu actions)
 ├── constants/                Constants: tax rate, slot length, clinic hours, file paths, static config block
 ├── entity/                   MedicalEntity -> Person -> Doctor, Patient; Appointment, Bill, BillSummary, enums
 ├── interfaces/               Identifiable, Payable, Searchable<T>, Billable
@@ -65,10 +65,10 @@ package is called `interfaces` and holds the same four types.
 
 | Requirement | Where it lives |
 | --- | --- |
-| JDK setup, JVM report | `docs/Setup_Instructions.md`, `docs/JVM_Report.md` |
+| JDK setup with screenshots, JVM report | `docs/Setup_Instructions.md` (six terminal screenshots in `docs/screenshots/`), `docs/JVM_Report.md` |
 | Package structure | `com.airtribe.meditrack.*`, see above |
 | Access modifiers, static vs instance scope, static blocks | `Constants` (static block builds the runtime settings), `IdGenerator` (static counters) |
-| Primitive types and casting | `Validator` (int/double checks), `Bill` (double money maths), `CSVUtil` (parsing primitives) |
+| Primitive types and casting | `Bill.round()` (a `long` from `Math.round` widened back to `double`), `DateUtil.slotNumber()` (an explicit `long` to `int` narrowing cast), and the `=== Java basics ===` block that `--demo` prints |
 | Encapsulation | private fields everywhere, setters validate through `Validator` |
 | Inheritance, `super`, `this`, constructor chaining | `MedicalEntity -> Person -> Doctor/Patient` |
 | Overloading | `PatientService.searchPatient(id)`, `searchPatient(name, partial)`, `searchPatient(age)`; same idea on `DoctorService` |
@@ -81,7 +81,7 @@ package is called `interfaces` and holds the same four types.
 | Appointments with status | `AppointmentService` + `AppointmentStatus` |
 | Billing with tax and multiple strategies | `service/billing/*` |
 | Search | overloaded searches plus `Searchable.search(Predicate<T>)` |
-| Menu-driven console UI | `ConsoleMenu`, started from `Main` |
+| Menu-driven console UI in `Main.java` | `Main.runMenu()` holds the menu loop and the choice switch; `ConsoleMenu` implements each action |
 | ArrayList, HashMap, generic store | `DataStore<T>` (LinkedHashMap), `all()` returns ArrayList, `HashMap` in `IdGenerator`/analytics |
 | Bonus A: file I/O and persistence | `PersistenceService` + `CSVUtil`, loaded with `--loadData` |
 | Bonus B: design patterns | Singleton (`IdGenerator` eager and lazy), Factory (`BillFactory`), Observer (`AppointmentNotifier`), Strategy (`BillingStrategy`) |
@@ -89,6 +89,30 @@ package is called `interfaces` and holds the same four types.
 | Bonus D: streams and lambdas | `AnalyticsService` - grouping, averages, totals, sorted maps |
 | Concurrency | `DataStore` synchronized methods, `AtomicInteger` ids, `TimerTask` reminders, a threaded test |
 | Testing, JavaDoc, CLI usage | `TestRunner` (40 checks), JavaDoc on public types, `CliOptions.usage()` |
+
+## Docs
+
+| File | What it covers |
+| --- | --- |
+| `docs/Setup_Instructions.md` | Installing a JDK, building, running, the switches, common problems, with screenshots of each step |
+| `docs/JVM_Report.md` | Class loader, runtime data areas, execution engine, JIT vs interpreter, write once run anywhere |
+| `docs/ARCHITECTURE.md` | Package map, class hierarchy and the design patterns in use |
+| `docs/screenshots/` | The terminal screenshots embedded in the setup instructions |
+
+## Git workflow
+
+The work was done on a branch and merged through a pull request, which is how the
+assignment asks for it:
+
+```bash
+git checkout -b feature/meditrack-implementation
+# ... commits ...
+git push -u origin feature/meditrack-implementation
+# pull request opened on GitHub, reviewed, merged into main
+```
+
+`main` carries the merged result. Commit messages are imperative and grouped by layer
+(entity model, services and UI, tests, scaffold and docs).
 
 ## Persistence
 

@@ -66,6 +66,17 @@ public final class DateUtil {
         return truncated.plusMinutes(Constants.SLOT_MINUTES - remainder);
     }
 
+    /**
+     * Slot number inside the clinic day, counting from opening time: 09:00 is slot 0,
+     * 09:30 is slot 1. The long from {@link java.time.Duration} is narrowed with an
+     * explicit cast because a clinic day has far fewer than 2^31 minutes.
+     */
+    public static int slotNumber(LocalDateTime slot) {
+        long minutesFromOpen = java.time.Duration.between(
+                slot.toLocalDate().atTime(Constants.CLINIC_OPEN_HOUR, 0), slot).toMinutes();
+        return (int) (minutesFromOpen / Constants.SLOT_MINUTES);
+    }
+
     public static boolean isWithinClinicHours(LocalDateTime slot) {
         LocalTime time = slot.toLocalTime();
         return !time.isBefore(LocalTime.of(Constants.CLINIC_OPEN_HOUR, 0))

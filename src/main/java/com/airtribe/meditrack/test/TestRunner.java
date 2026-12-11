@@ -548,6 +548,8 @@ public final class TestRunner {
             isTrue(!DateUtil.isWithinClinicHours(LocalDateTime.of(2026, 12, 15, 19, 0)), "evening is outside");
             equal(LocalDateTime.of(2026, 12, 15, 10, 0),
                     DateUtil.parseDateTime("15-12-2026 10:00"));
+            equal(0, DateUtil.slotNumber(LocalDateTime.of(2026, 12, 15, 9, 0)));
+            equal(5, DateUtil.slotNumber(LocalDateTime.of(2026, 12, 15, 11, 30)));
         });
         check("AI helper maps symptoms to a specialisation", () -> {
             AIHelper helper = new AIHelper();

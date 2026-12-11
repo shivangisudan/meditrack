@@ -36,7 +36,7 @@ public abstract class Bill implements Payable, Serializable {
     }
 
     protected static double round(double value) {
-        return Math.round(value * 100.0) / 100.0;
+        return (double) Math.round(value * 100.0) / 100.0;  // Math.round gives a long, widened back to double
     }
 
     /** Concrete bill type name, e.g. CONSULTATION, INSURANCE or DISCOUNTED. */

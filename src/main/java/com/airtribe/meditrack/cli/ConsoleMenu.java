@@ -4,7 +4,6 @@ import com.airtribe.meditrack.constants.Constants;
 import com.airtribe.meditrack.entity.Address;
 import com.airtribe.meditrack.entity.Appointment;
 import com.airtribe.meditrack.entity.Bill;
-import com.airtribe.meditrack.entity.Bill;
 import com.airtribe.meditrack.entity.Doctor;
 import com.airtribe.meditrack.entity.Patient;
 import com.airtribe.meditrack.entity.Specialization;
@@ -32,61 +31,6 @@ public class ConsoleMenu {
     public ConsoleMenu(ClinicApplication app) {
         this.app = app;
         this.scanner = new Scanner(System.in);
-    }
-
-    public void run() {
-        boolean running = true;
-        while (running) {
-            printMenu();
-            String choice = prompt("Choose an option");
-            try {
-                switch (choice) {
-                    case "1":
-                        listDoctors();
-                        break;
-                    case "2":
-                        listPatients();
-                        break;
-                    case "3":
-                        registerPatient();
-                        break;
-                    case "4":
-                        registerDoctor();
-                        break;
-                    case "5":
-                        bookAppointment();
-                        break;
-                    case "6":
-                        viewAppointments();
-                        break;
-                    case "7":
-                        cancelAppointment();
-                        break;
-                    case "8":
-                        generateBill();
-                        break;
-                    case "9":
-                        showAnalytics();
-                        break;
-                    case "10":
-                        recommendDoctor();
-                        break;
-                    case "11":
-                        app.saveAll();
-                        System.out.println("Saved to " + app.persistence().dataDir().toAbsolutePath());
-                        break;
-                    case "0":
-                        running = false;
-                        System.out.println("Goodbye.");
-                        break;
-                    default:
-                        System.out.println("Unknown option: " + choice);
-                }
-            } catch (InvalidDataException | PatientNotFoundException | DoctorNotFoundException
-                     | AppointmentNotFoundException | SlotUnavailableException ex) {
-                System.out.println("Error: " + ex.getMessage());
-            }
-        }
     }
 
     /** Scripted walkthrough used by {@code --demo} and by the manual test runner. */
@@ -128,9 +72,34 @@ public class ConsoleMenu {
         // The demo visit is marked completed so the revenue view has something to show.
         app.appointments().complete(appointment.getId());
         showAnalytics();
+        printJavaBasicsDemo();
     }
 
-    private void printMenu() {
+    /** Runnable demonstration of the Java basics the brief asks to show. */
+    public void printJavaBasicsDemo() {
+        int age = 34;
+        long ageAsLong = age;              // widening int -> long, no cast needed
+        double ageAsDouble = ageAsLong;    // widening long -> double, no cast needed
+        double fee = 499.87;
+        int truncatedFee = (int) fee;      // narrowing double -> int, cast required
+        int letterA = 'A';                 // char widened to int
+        System.out.println();
+        System.out.println("=== Java basics ===");
+        System.out.println("static scope:    Constants.DEFAULT_TAX_RATE = " + Constants.DEFAULT_TAX_RATE
+                + ", set once in a static block, one copy per JVM");
+        System.out.println("instance scope:  every ClinicApplication owns its own services and data");
+        System.out.println("access:          private Person.name with public getters and setters,"
+                + " public getSummary(), private Validator helpers");
+        System.out.println("widening cast:   int " + age + " -> long " + ageAsLong
+                + " -> double " + ageAsDouble + " (implicit)");
+        System.out.println("narrowing cast:  (int) " + fee + " = " + truncatedFee
+                + " (explicit, fraction dropped)");
+        System.out.println("char to int:     (int) 'A' = " + letterA);
+        System.out.println("slot number:     " + DateUtil.slotNumber(LocalDateTime.now().withHour(11).withMinute(30))
+                + " for 11:30 with " + Constants.SLOT_MINUTES + " minute slots");
+    }
+
+    public void printMenu() {
         System.out.println();
         System.out.println("=== MediTrack ===");
         System.out.println("1  List doctors");
@@ -147,7 +116,7 @@ public class ConsoleMenu {
         System.out.println("0  Exit");
     }
 
-    private String prompt(String label) {
+    public String prompt(String label) {
         System.out.print(label + ": ");
         if (!scanner.hasNextLine()) {
             return "0";
@@ -155,19 +124,19 @@ public class ConsoleMenu {
         return scanner.nextLine().trim();
     }
 
-    private void listDoctors() {
+    public void listDoctors() {
         List<Doctor> doctors = app.doctors().sortedByFee();
         System.out.println("Doctors (" + doctors.size() + "):");
         doctors.forEach(doctor -> System.out.println("  " + doctor.getSummary()));
     }
 
-    private void listPatients() {
+    public void listPatients() {
         List<Patient> patients = app.patients().sortedByName();
         System.out.println("Patients (" + patients.size() + "):");
         patients.forEach(patient -> System.out.println("  " + patient.getSummary()));
     }
 
-    private void registerPatient() {
+    public void registerPatient() {
         String name = prompt("Name");
         int age = Integer.parseInt(prompt("Age"));
         String gender = prompt("Gender (MALE/FEMALE/OTHER)");
@@ -182,7 +151,7 @@ public class ConsoleMenu {
         System.out.println("Registered " + patient.getSummary());
     }
 
-    private void registerDoctor() {
+    public void registerDoctor() {
         String name = prompt("Name");
         int age = Integer.parseInt(prompt("Age"));
         String gender = prompt("Gender (MALE/FEMALE/OTHER)");
@@ -195,7 +164,7 @@ public class ConsoleMenu {
         System.out.println("Registered " + doctor.getSummary());
     }
 
-    private void bookAppointment() {
+    public void bookAppointment() {
         String patientId = prompt("Patient id");
         String doctorId = prompt("Doctor id");
         LocalDateTime slot = DateUtil.parseDateTime(prompt("Slot (dd-MM-yyyy HH:mm)"));
@@ -204,7 +173,7 @@ public class ConsoleMenu {
         System.out.println("Booked " + appointment.getSummary());
     }
 
-    private void viewAppointments() {
+    public void viewAppointments() {
         System.out.println("1 by doctor  2 by patient  3 upcoming  4 all");
         String choice = prompt("View");
         List<Appointment> appointments;
@@ -228,13 +197,13 @@ public class ConsoleMenu {
         appointments.forEach(appointment -> System.out.println("  " + appointment.getSummary()));
     }
 
-    private void cancelAppointment() {
+    public void cancelAppointment() {
         String id = prompt("Appointment id");
         Appointment appointment = app.appointments().cancel(id);
         System.out.println("Cancelled " + appointment.getSummary());
     }
 
-    private void generateBill() {
+    public void generateBill() {
         String id = prompt("Appointment id");
         Appointment appointment = app.appointments().getById(id);
         System.out.println("1 standard  2 insurance  3 senior citizen");
@@ -257,7 +226,13 @@ public class ConsoleMenu {
         System.out.println(bill.toSummary());
     }
 
-    private void showAnalytics() {
+    /** Menu option 11: writes the CSV files and the serialization snapshot. */
+    public void saveAll() {
+        app.saveAll();
+        System.out.println("Saved to " + app.persistence().dataDir().toAbsolutePath());
+    }
+
+    public void showAnalytics() {
         List<Doctor> doctors = app.doctors().all();
         List<Appointment> appointments = app.appointments().all();
         System.out.println("Appointments per doctor: " + app.analytics().appointmentsPerDoctor(appointments));
@@ -269,7 +244,7 @@ public class ConsoleMenu {
         System.out.println("Revenue by specialisation (completed only): " + revenue);
     }
 
-    private void recommendDoctor() {
+    public void recommendDoctor() {
         String symptoms = prompt("Describe the symptoms");
         Specialization specialization = app.aiHelper().recommendSpecialization(symptoms);
         Doctor doctor = app.aiHelper().recommendDoctor(app.doctors().all(), symptoms);

@@ -1,7 +1,8 @@
 # Setup instructions
 
 Everything below was run on the machine that built this project (Ubuntu, JDK 17 from Eclipse
-Temurin). The output blocks are copied from the terminal, not retyped.
+Temurin). The screenshots are captured from that terminal session; the output blocks under each
+one are the same text, copied out of the terminal, not retyped.
 
 ## 1. Install a JDK
 
@@ -52,6 +53,8 @@ OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
 OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
 ```
 
+![javac -version and java -version in a terminal](screenshots/01-java-version.png)
+
 If `javac` is not found but `java` is, only a JRE is installed: install the JDK package.
 
 On Windows, `where javac` should print a path under the JDK folder, and `echo %JAVA_HOME%` should
@@ -69,6 +72,8 @@ cd meditrack
 ```
 Build OK -> out/
 ```
+
+![Running build.sh, which prints Build OK -> out/](screenshots/02-build.png)
 
 The equivalent manual command, if you prefer to type it:
 
@@ -96,7 +101,11 @@ notifications, the symptom rules and the reports:
 ./run.sh --demo
 ```
 
-First lines of the demo output on this machine:
+The demo output on this machine, from the seeded data down to the Java basics block:
+
+![Full demo run: doctors, patients, booking, billing, analytics and the Java basics block](screenshots/03-demo-run.png)
+
+First lines of that run:
 
 ```
 Seeded demo data: 4 doctors, 3 patients, 2 appointments.
@@ -108,6 +117,10 @@ Doctors (4):
   ...
 ```
 
+The interactive menu, choosing option 1 and then 0:
+
+![The menu-driven console UI, option 1 then 0](screenshots/06-menu.png)
+
 Save what the session created, then start from it again:
 
 ```bash
@@ -115,11 +128,15 @@ Save what the session created, then start from it again:
 ./run.sh --loadData             # prints: Loaded 10 records from .../data
 ```
 
+![Saving a session, listing data/, then loading it back](screenshots/05-persistence.png)
+
 ## 5. Run the tests
 
 ```bash
 java -cp out com.airtribe.meditrack.test.TestRunner
 ```
+
+![The manual test runner finishing with Passed: 40 and Failed: 0](screenshots/04-tests.png)
 
 Last lines:
 
