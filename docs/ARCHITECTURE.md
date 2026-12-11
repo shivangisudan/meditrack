@@ -46,7 +46,7 @@ Main -> CliOptions
           AnalyticsService (stateless, streams over the collections it is given)
           PersistenceService (CSV + serialization)
           ReminderScheduler (Timer thread, TimerTask per reminder)
-     -> ConsoleMenu
+     -> ConsoleMenu (Main.runMenu holds the menu loop, ConsoleMenu the actions)
 ```
 
 ## Decisions worth explaining
