@@ -12,11 +12,22 @@ public class InsuranceBillingStrategy implements BillingStrategy {
     private final String insurer;
     private final double coverageRate;
 
+    /**
+     * Creates the rule for one insurer and coverage rate.
+     *
+     * @param insurer      name of the insurance company
+     * @param coverageRate share the insurer covers, between 0 and 1
+     */
     public InsuranceBillingStrategy(String insurer, double coverageRate) {
         this.insurer = Validator.requireText(insurer, "insurer");
         this.coverageRate = coverageRate;
     }
 
+    /**
+     * Creates the rule with the default coverage rate from {@code Constants}.
+     *
+     * @param insurer name of the insurance company
+     */
     public InsuranceBillingStrategy(String insurer) {
         this(insurer, Constants.INSURANCE_COVERAGE_RATE);
     }

@@ -20,21 +20,37 @@ public class ReminderScheduler {
     private final AppointmentNotifier notifier;
     private final List<String> firedReminders = Collections.synchronizedList(new ArrayList<>());
 
+    /**
+     * Creates the scheduler with one daemon timer thread.
+     *
+     * @param notifier the subject that receives the reminder event
+     */
     public ReminderScheduler(AppointmentNotifier notifier) {
         this.notifier = notifier;
     }
 
+    /**
+     * Schedules one reminder for an appointment.
+     *
+     * @param appointment the appointment the reminder is about
+     * @param delayMillis how long to wait before it fires
+     */
     public void scheduleReminder(Appointment appointment, long delayMillis) {
         timer.schedule(new ReminderTask(appointment), delayMillis);
     }
 
-    /** Reminders that have already fired, newest last. */
+    /**
+     * Reminders that have already fired, newest last.
+     *
+     * @return a copy of the fired reminders
+     */
     public List<String> getFiredReminders() {
         synchronized (firedReminders) {
             return new ArrayList<>(firedReminders);
         }
     }
 
+    /** Stops the timer thread so the JVM can exit cleanly. */
     public void shutdown() {
         timer.cancel();
     }

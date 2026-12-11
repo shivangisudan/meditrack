@@ -28,6 +28,11 @@ public class ConsoleMenu {
     private final ClinicApplication app;
     private final Scanner scanner;
 
+    /**
+     * Creates the menu for one clinic session.
+     *
+     * @param app the wired application the menu talks to
+     */
     public ConsoleMenu(ClinicApplication app) {
         this.app = app;
         this.scanner = new Scanner(System.in);
@@ -99,6 +104,7 @@ public class ConsoleMenu {
                 + " for 11:30 with " + Constants.SLOT_MINUTES + " minute slots");
     }
 
+    /** Prints the numbered menu, called by the loop in {@code Main}. */
     public void printMenu() {
         System.out.println();
         System.out.println("=== MediTrack ===");
@@ -116,6 +122,12 @@ public class ConsoleMenu {
         System.out.println("0  Exit");
     }
 
+    /**
+     * Prints a label and reads one line from the keyboard.
+     *
+     * @param label the question shown to the user
+     * @return the trimmed answer, or {@code 0} at end of input
+     */
     public String prompt(String label) {
         System.out.print(label + ": ");
         if (!scanner.hasNextLine()) {
@@ -124,18 +136,21 @@ public class ConsoleMenu {
         return scanner.nextLine().trim();
     }
 
+    /** Menu option 1: prints every doctor, cheapest fee first. */
     public void listDoctors() {
         List<Doctor> doctors = app.doctors().sortedByFee();
         System.out.println("Doctors (" + doctors.size() + "):");
         doctors.forEach(doctor -> System.out.println("  " + doctor.getSummary()));
     }
 
+    /** Menu option 2: prints every patient, sorted by name. */
     public void listPatients() {
         List<Patient> patients = app.patients().sortedByName();
         System.out.println("Patients (" + patients.size() + "):");
         patients.forEach(patient -> System.out.println("  " + patient.getSummary()));
     }
 
+    /** Menu option 3: reads the fields of a new patient and registers it. */
     public void registerPatient() {
         String name = prompt("Name");
         int age = Integer.parseInt(prompt("Age"));
@@ -151,6 +166,7 @@ public class ConsoleMenu {
         System.out.println("Registered " + patient.getSummary());
     }
 
+    /** Menu option 4: reads the fields of a new doctor and registers it. */
     public void registerDoctor() {
         String name = prompt("Name");
         int age = Integer.parseInt(prompt("Age"));
@@ -164,6 +180,7 @@ public class ConsoleMenu {
         System.out.println("Registered " + doctor.getSummary());
     }
 
+    /** Menu option 5: books a visit for a patient with a doctor. */
     public void bookAppointment() {
         String patientId = prompt("Patient id");
         String doctorId = prompt("Doctor id");
@@ -173,6 +190,7 @@ public class ConsoleMenu {
         System.out.println("Booked " + appointment.getSummary());
     }
 
+    /** Menu option 6: lists appointments by doctor, by patient, upcoming or all. */
     public void viewAppointments() {
         System.out.println("1 by doctor  2 by patient  3 upcoming  4 all");
         String choice = prompt("View");
@@ -197,12 +215,14 @@ public class ConsoleMenu {
         appointments.forEach(appointment -> System.out.println("  " + appointment.getSummary()));
     }
 
+    /** Menu option 7: cancels an appointment by id. */
     public void cancelAppointment() {
         String id = prompt("Appointment id");
         Appointment appointment = app.appointments().cancel(id);
         System.out.println("Cancelled " + appointment.getSummary());
     }
 
+    /** Menu option 8: prices a visit with one of the three billing rules. */
     public void generateBill() {
         String id = prompt("Appointment id");
         Appointment appointment = app.appointments().getById(id);
@@ -232,6 +252,7 @@ public class ConsoleMenu {
         System.out.println("Saved to " + app.persistence().dataDir().toAbsolutePath());
     }
 
+    /** Menu option 9: prints the stream based reports. */
     public void showAnalytics() {
         List<Doctor> doctors = app.doctors().all();
         List<Appointment> appointments = app.appointments().all();
@@ -244,6 +265,7 @@ public class ConsoleMenu {
         System.out.println("Revenue by specialisation (completed only): " + revenue);
     }
 
+    /** Menu option 10: recommends a doctor from the symptoms the user types. */
     public void recommendDoctor() {
         String symptoms = prompt("Describe the symptoms");
         Specialization specialization = app.aiHelper().recommendSpecialization(symptoms);

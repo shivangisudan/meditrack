@@ -13,10 +13,22 @@ import com.airtribe.meditrack.entity.Doctor;
  */
 public interface BillingStrategy {
 
+    /** @return the name of the rule, shown in the console */
     String getName();
 
+    /**
+     * Prices a booked visit.
+     *
+     * @param appointment the visit to price
+     * @return the bill for that visit
+     */
     Bill generateBill(Appointment appointment);
 
-    /** Billing a walk-in consultation that has no appointment record yet. */
+    /**
+     * Prices a walk-in consultation that has no appointment record yet.
+     *
+     * @param doctor the doctor who saw the patient
+     * @return the bill for that consultation
+     */
     Bill generateBillForDoctor(Doctor doctor);
 }

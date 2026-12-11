@@ -14,5 +14,12 @@ import com.airtribe.meditrack.service.billing.BillingStrategy;
  */
 public interface Billable {
 
+    /**
+     * Prices this item with the given strategy.
+     *
+     * @param strategy the pricing rule to apply, for example standard, insurance or
+     *                 senior citizen
+     * @return the bill for this item
+     */
     Bill generateBill(BillingStrategy strategy);
 }

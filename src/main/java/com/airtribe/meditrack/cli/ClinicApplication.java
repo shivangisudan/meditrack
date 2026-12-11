@@ -34,6 +34,11 @@ public class ClinicApplication {
     private final PersistenceService persistence;
     private final ReminderScheduler reminders;
 
+    /**
+     * Builds one clinic session: services, observer and, when asked, the saved data.
+     *
+     * @param options the command-line switches for this run
+     */
     public ClinicApplication(CliOptions options) {
         this.persistence = new PersistenceService(options.dataDir());
         this.reminders = new ReminderScheduler(notifier);
@@ -44,38 +49,49 @@ public class ClinicApplication {
         }
     }
 
+    /** @return the patient registry */
     public PatientService patients() {
         return patients;
     }
 
+    /** @return the doctor registry */
     public DoctorService doctors() {
         return doctors;
     }
 
+    /** @return the appointment service */
     public AppointmentService appointments() {
         return appointments;
     }
 
+    /** @return the reporting service */
     public AnalyticsService analytics() {
         return analytics;
     }
 
+    /** @return the rule-based symptom and slot helper */
     public AIHelper aiHelper() {
         return aiHelper;
     }
 
+    /** @return the CSV and snapshot persistence layer */
     public PersistenceService persistence() {
         return persistence;
     }
 
+    /** @return the subject that publishes appointment events */
     public AppointmentNotifier notifier() {
         return notifier;
     }
 
+    /** @return the timer that fires appointment reminders */
     public ReminderScheduler reminders() {
         return reminders;
     }
 
+    /**
+     * Writes the CSV files and the serialization snapshot for the whole clinic.
+     */
     public void saveAll() {
         persistence.savePatients(patients.all());
         persistence.saveDoctors(doctors.all());
@@ -83,6 +99,7 @@ public class ClinicApplication {
         persistence.saveSnapshot(patients, doctors, appointments);
     }
 
+    /** Stops the reminder timer so the process can exit. */
     public void shutdown() {
         reminders.shutdown();
     }

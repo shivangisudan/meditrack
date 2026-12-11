@@ -7,12 +7,23 @@ package com.airtribe.meditrack.entity;
  */
 public enum AppointmentStatus {
 
+    /** Booked but not yet confirmed by the clinic. */
     PENDING,
+    /** Confirmed and waiting for the visit. */
     CONFIRMED,
+    /** The visit happened. */
     COMPLETED,
+    /** Cancelled before the visit. */
     CANCELLED,
+    /** The patient did not turn up. */
     NO_SHOW;
 
+    /**
+     * Says whether this status may move to {@code next}.
+     *
+     * @param next the status being moved to
+     * @return true when the transition is allowed
+     */
     public boolean canTransitionTo(AppointmentStatus next) {
         if (next == null || next == this) {
             return false;
@@ -31,6 +42,11 @@ public enum AppointmentStatus {
         }
     }
 
+    /**
+     * Says whether this status is the end of the appointment's life.
+     *
+     * @return true for {@code COMPLETED}, {@code CANCELLED} and {@code NO_SHOW}
+     */
     public boolean isFinal() {
         return this == COMPLETED || this == CANCELLED || this == NO_SHOW;
     }

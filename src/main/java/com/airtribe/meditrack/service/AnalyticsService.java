@@ -23,6 +23,13 @@ import java.util.stream.Collectors;
  */
 public class AnalyticsService {
 
+    /**
+     * Doctors in one specialisation, sorted by name.
+     *
+     * @param doctors        every doctor in the clinic
+     * @param specialization the specialisation to keep
+     * @return the matching doctors, sorted by name
+     */
     public List<Doctor> doctorsBySpecialization(List<Doctor> doctors, Specialization specialization) {
         return doctors.stream()
                 .filter(doctor -> doctor.getSpecialization() == specialization)
@@ -30,10 +37,22 @@ public class AnalyticsService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Mean consultation fee across the given doctors.
+     *
+     * @param doctors the doctors to average
+     * @return the average, or an empty {@link OptionalDouble} when the list is empty
+     */
     public OptionalDouble averageConsultationFee(List<Doctor> doctors) {
         return doctors.stream().mapToDouble(Doctor::getConsultationFee).average();
     }
 
+    /**
+     * Appointment count per doctor name, busiest first.
+     *
+     * @param appointments every appointment in the clinic
+     * @return doctor name to count, ordered by count descending
+     */
     public Map<String, Long> appointmentsPerDoctor(List<Appointment> appointments) {
         return appointments.stream()
                 .collect(Collectors.groupingBy(
@@ -45,6 +64,13 @@ public class AnalyticsService {
                         (a, b) -> a, LinkedHashMap::new));
     }
 
+    /**
+     * Money billed per specialisation, counting completed visits only.
+     *
+     * @param appointments every appointment in the clinic
+     * @param strategy     the pricing rule used to price each visit
+     * @return specialisation label to total payable amount
+     */
     public Map<String, Double> revenueBySpecialization(List<Appointment> appointments, BillingStrategy strategy) {
         Map<String, Double> revenue = new LinkedHashMap<>();
         for (Appointment appointment : appointments) {
@@ -61,6 +87,10 @@ public class AnalyticsService {
     /**
      * Patient name to visit count, counted into a plain {@link HashMap} because the
      * order does not matter: the counts are sorted by size immediately afterwards.
+     *
+     * @param appointments every appointment in the clinic
+     * @param limit        how many patients to return, at most
+     * @return "name (n visits)" lines, busiest first
      */
     public List<String> busiestPatients(List<Appointment> appointments, int limit) {
         return appointments.stream()
@@ -74,6 +104,12 @@ public class AnalyticsService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Appointment count per calendar month.
+     *
+     * @param appointments every appointment in the clinic
+     * @return month to count, oldest month first
+     */
     public Map<YearMonth, Long> appointmentsByMonth(List<Appointment> appointments) {
         return appointments.stream()
                 .collect(Collectors.groupingBy(
@@ -82,6 +118,13 @@ public class AnalyticsService {
                         Collectors.counting()));
     }
 
+    /**
+     * Total money billed for completed visits.
+     *
+     * @param appointments every appointment in the clinic
+     * @param strategy     the pricing rule used to price each visit
+     * @return the sum of the payable amounts
+     */
     public double totalBilled(List<Appointment> appointments, BillingStrategy strategy) {
         return appointments.stream()
                 .filter(appointment -> appointment.getStatus() == AppointmentStatus.COMPLETED)

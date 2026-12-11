@@ -13,11 +13,24 @@ public class Address implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    /** House or flat and street. */
     private String line1;
+    /** City name. */
     private String city;
+    /** State name. */
     private String state;
+    /** Postal code. */
     private String pincode;
 
+    /**
+     * Creates an address. Null parts become empty strings and every part is trimmed,
+     * so an address printed back to the user never has stray spaces.
+     *
+     * @param line1   house or flat and street
+     * @param city    city name
+     * @param state   state name
+     * @param pincode postal code
+     */
     public Address(String line1, String city, String state, String pincode) {
         this.line1 = line1 == null ? "" : line1.trim();
         this.city = city == null ? "" : city.trim();
@@ -25,39 +38,52 @@ public class Address implements Serializable {
         this.pincode = pincode == null ? "" : pincode.trim();
     }
 
-    /** Copy constructor: creates an independent address object. */
+    /**
+     * Copy constructor: creates an independent address object, which is what makes
+     * {@link Patient#clone()} a deep copy.
+     *
+     * @param other the address to copy
+     */
     public Address(Address other) {
         this(other.line1, other.city, other.state, other.pincode);
     }
 
+    /** @return the house or flat and street line */
     public String getLine1() {
         return line1;
     }
 
+    /** @param line1 the house or flat and street line, trimmed */
     public void setLine1(String line1) {
         this.line1 = line1 == null ? "" : line1.trim();
     }
 
+    /** @return the city */
     public String getCity() {
         return city;
     }
 
+    /** @param city the city, trimmed */
     public void setCity(String city) {
         this.city = city == null ? "" : city.trim();
     }
 
+    /** @return the state */
     public String getState() {
         return state;
     }
 
+    /** @param state the state, trimmed */
     public void setState(String state) {
         this.state = state == null ? "" : state.trim();
     }
 
+    /** @return the postal code */
     public String getPincode() {
         return pincode;
     }
 
+    /** @param pincode the postal code, trimmed */
     public void setPincode(String pincode) {
         this.pincode = pincode == null ? "" : pincode.trim();
     }

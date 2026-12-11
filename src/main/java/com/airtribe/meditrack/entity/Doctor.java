@@ -21,11 +21,28 @@ public class Doctor extends Person implements Payable, Billable, Cloneable, Seri
 
     private static final long serialVersionUID = 1L;
 
+    /** The doctor's department. */
     private Specialization specialization;
+    /** What a consultation costs. */
     private double consultationFee;
+    /** Years in practice. */
     private int yearsOfExperience;
+    /** Whether the doctor is taking appointments. */
     private boolean available;
 
+    /**
+     * Creates a doctor. Every person field is validated and the fee must be positive.
+     *
+     * @param id             the doctor id
+     * @param name           full name
+     * @param age            age in years
+     * @param gender         MALE, FEMALE or OTHER
+     * @param phone          contact number
+     * @param email          contact email
+     * @param specialization the department
+     * @param consultationFee consultation fee
+     * @param yearsOfExperience years of experience
+     */
     public Doctor(String id, String name, int age, String gender, String phone, String email,
                   Specialization specialization, double consultationFee, int yearsOfExperience) {
         super(id, name, age, gender, phone, email);
@@ -46,6 +63,11 @@ public class Doctor extends Person implements Payable, Billable, Cloneable, Seri
     }
 
     /** Copy constructor used by {@link #clone()}. */
+    /**
+     * Copy constructor used by {@link #clone()}.
+     *
+     * @param other the doctor to copy
+     */
     public Doctor(Doctor other) {
         this(other.getId(), other.getCreatedAt(), other.getName(), other.getAge(), other.getGender(),
                 other.getPhone(), other.getEmail(), other.specialization, other.consultationFee,
@@ -57,34 +79,42 @@ public class Doctor extends Person implements Payable, Billable, Cloneable, Seri
         return new Doctor(this);
     }
 
+    /** @return the doctor's department */
     public Specialization getSpecialization() {
         return specialization;
     }
 
+    /** @param specialization the doctor's department */
     public void setSpecialization(Specialization specialization) {
         this.specialization = Validator.requireNonNull(specialization, "specialization");
     }
 
+    /** @return what a consultation costs */
     public double getConsultationFee() {
         return consultationFee;
     }
 
+    /** @param consultationFee the new fee, validated before it is stored */
     public void setConsultationFee(double consultationFee) {
         this.consultationFee = Validator.validateFee(consultationFee);
     }
 
+    /** @return years in practice */
     public int getYearsOfExperience() {
         return yearsOfExperience;
     }
 
+    /** @param yearsOfExperience years in practice, validated before it is stored */
     public void setYearsOfExperience(int yearsOfExperience) {
         this.yearsOfExperience = Validator.validateExperience(yearsOfExperience);
     }
 
+    /** @return whether the doctor is taking appointments */
     public boolean isAvailable() {
         return available;
     }
 
+    /** @param available whether the doctor is taking appointments */
     public void setAvailable(boolean available) {
         this.available = available;
     }
@@ -133,6 +163,11 @@ public class Doctor extends Person implements Payable, Billable, Cloneable, Seri
     }
 
     /** Fee with the configured tax applied, handy for console views. */
+    /**
+     * The consultation fee with tax added, through the default method on {@link Payable}.
+     *
+     * @return the fee including tax
+     */
     public double feeWithTax() {
         return consultationFee * (1 + Constants.DEFAULT_TAX_RATE);
     }

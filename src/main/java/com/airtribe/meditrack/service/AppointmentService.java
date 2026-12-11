@@ -33,12 +33,29 @@ public class AppointmentService {
     private final DoctorService doctors;
     private final AppointmentNotifier notifier;
 
+    /**
+     * Wires the service to the clinic it works for.
+     *
+     * @param patients the patient registry, used to resolve a booking
+     * @param doctors  the doctor registry, used to resolve a booking
+     * @param notifier the subject that receives every appointment event
+     */
     public AppointmentService(PatientService patients, DoctorService doctors, AppointmentNotifier notifier) {
         this.patients = patients;
         this.doctors = doctors;
         this.notifier = notifier;
     }
 
+    /**
+     * Books a visit after checking that the doctor is available, the slot is in the
+     * future and the doctor is free at that time, then publishes a CREATED event.
+     *
+     * @param patientId the patient coming in
+     * @param doctorId  the doctor seeing them
+     * @param slot      start time of the visit
+     * @param reason    why the patient is coming, may be empty
+     * @return the new appointment, in PENDING status
+     */
     public Appointment book(String patientId, String doctorId, LocalDateTime slot, String reason) {
         Patient patient = patients.getById(patientId);
         Doctor doctor = doctors.getById(doctorId);
@@ -60,15 +77,34 @@ public class AppointmentService {
         return appointment;
     }
 
+    /**
+     * Stores an appointment that was built elsewhere, for example while loading a
+     * saved session. No checks and no event, so loading never looks like a booking.
+     *
+     * @param appointment the appointment to store
+     * @return the same appointment
+     */
     public Appointment add(Appointment appointment) {
         store.add(appointment);
         return appointment;
     }
 
+    /**
+     * Looks an appointment up by id.
+     *
+     * @param id the appointment id
+     * @return the appointment
+     */
     public Appointment getById(String id) {
         return store.find(id).orElseThrow(() -> new AppointmentNotFoundException(id));
     }
 
+    /**
+     * Confirms a pending appointment and publishes a CONFIRMED event.
+     *
+     * @param id the appointment id
+     * @return the updated appointment
+     */
     public Appointment confirm(String id) {
         Appointment appointment = getById(id);
         appointment.changeStatus(AppointmentStatus.CONFIRMED);
@@ -76,6 +112,12 @@ public class AppointmentService {
         return appointment;
     }
 
+    /**
+     * Cancels an appointment and publishes a CANCELLED event.
+     *
+     * @param id the appointment id
+     * @return the updated appointment
+     */
     public Appointment cancel(String id) {
         Appointment appointment = getById(id);
         appointment.changeStatus(AppointmentStatus.CANCELLED);
@@ -83,6 +125,12 @@ public class AppointmentService {
         return appointment;
     }
 
+    /**
+     * Marks a confirmed appointment as completed and publishes a COMPLETED event.
+     *
+     * @param id the appointment id
+     * @return the updated appointment
+     */
     public Appointment complete(String id) {
         Appointment appointment = getById(id);
         appointment.changeStatus(AppointmentStatus.COMPLETED);
@@ -90,38 +138,87 @@ public class AppointmentService {
         return appointment;
     }
 
+    /**
+     * Removes an appointment from the store.
+     *
+     * @param id the appointment id
+     * @return true when an appointment was removed
+     */
     public boolean delete(String id) {
         return store.remove(id) != null;
     }
 
+    /**
+     * Every appointment in the clinic, in insertion order.
+     *
+     * @return a copy of the appointment list
+     */
     public List<Appointment> all() {
         return store.all();
     }
 
+    /**
+     * How many appointments are stored.
+     *
+     * @return the appointment count
+     */
     public int count() {
         return store.size();
     }
 
+    /**
+     * The underlying generic store, used by the persistence layer and the tests.
+     *
+     * @return the store holding the appointments
+     */
     public DataStore<Appointment> store() {
         return store;
     }
 
+    /**
+     * Appointments of one doctor.
+     *
+     * @param doctorId the doctor id
+     * @return the matching appointments
+     */
     public List<Appointment> byDoctor(String doctorId) {
         return store.filter(a -> a.getDoctor().getId().equals(doctorId));
     }
 
+    /**
+     * Appointments of one patient.
+     *
+     * @param patientId the patient id
+     * @return the matching appointments
+     */
     public List<Appointment> byPatient(String patientId) {
         return store.filter(a -> a.getPatient().getId().equals(patientId));
     }
 
+    /**
+     * Appointments on one calendar day.
+     *
+     * @param date the day to look at
+     * @return the matching appointments
+     */
     public List<Appointment> byDate(LocalDate date) {
         return store.filter(a -> a.getSlot().toLocalDate().equals(date));
     }
 
+    /**
+     * Appointments that still hold their slot, pending or confirmed.
+     *
+     * @return the active appointments
+     */
     public List<Appointment> active() {
         return store.filter(Appointment::isActive);
     }
 
+    /**
+     * Active appointments that start after now, earliest first.
+     *
+     * @return the upcoming appointments
+     */
     public List<Appointment> upcoming() {
         LocalDateTime now = LocalDateTime.now();
         List<Appointment> result = new ArrayList<>();

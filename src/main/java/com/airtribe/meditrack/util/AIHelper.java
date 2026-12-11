@@ -39,6 +39,9 @@ public class AIHelper {
     /**
      * Returns the specialisation that matches the most symptom keywords, falling
      * back to general medicine when nothing matches.
+     *
+     * @param symptoms what the patient typed, in any case
+     * @return the best matching specialisation, never null
      */
     public Specialization recommendSpecialization(String symptoms) {
         if (symptoms == null || symptoms.trim().isEmpty()) {
@@ -62,7 +65,15 @@ public class AIHelper {
         return best;
     }
 
-    /** Picks the doctor for a symptom description, preferring the recommended specialisation. */
+    /**
+     * Picks the doctor for a symptom description, preferring the recommended
+     * specialisation.
+     *
+     * @param doctors  the doctors to choose from
+     * @param symptoms what the patient typed, in any case
+     * @return the first available doctor in the recommended specialisation, else the
+     *         first available general medicine doctor, else null when nobody is free
+     */
     public Doctor recommendDoctor(List<Doctor> doctors, String symptoms) {
         Specialization recommended = recommendSpecialization(symptoms);
         Doctor fallback = null;
@@ -83,6 +94,12 @@ public class AIHelper {
     /**
      * Suggests the next free slots for a doctor, skipping slots that are already
      * booked and slots outside clinic hours.
+     *
+     * @param doctor   the doctor whose calendar is being read
+     * @param existing every appointment in the clinic, booked slots are skipped
+     * @param from     the earliest time the patient would accept
+     * @param count    how many suggestions to return
+     * @return the free slots, earliest first
      */
     public List<LocalDateTime> suggestSlots(Doctor doctor, List<Appointment> existing, LocalDateTime from, int count) {
         List<LocalDateTime> suggestions = new ArrayList<>();

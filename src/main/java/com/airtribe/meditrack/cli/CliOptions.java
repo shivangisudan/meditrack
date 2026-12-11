@@ -29,6 +29,12 @@ public final class CliOptions {
         this.dataDir = dataDir;
     }
 
+    /**
+     * Reads the command-line switches, ignoring anything it does not recognise.
+     *
+     * @param args the arguments handed to {@code main}
+     * @return the parsed options
+     */
     public static CliOptions parse(String[] args) {
         boolean loadData = false;
         boolean demo = false;
@@ -57,26 +63,32 @@ public final class CliOptions {
         return new CliOptions(loadData, demo, save, help, dataDir);
     }
 
+    /** @return whether {@code --loadData} was passed */
     public boolean loadData() {
         return loadData;
     }
 
+    /** @return whether {@code --demo} was passed */
     public boolean demo() {
         return demo;
     }
 
+    /** @return whether {@code --save} was passed */
     public boolean save() {
         return save;
     }
 
+    /** @return whether {@code --help} was passed */
     public boolean help() {
         return help;
     }
 
+    /** @return the folder given with {@code --data-dir}, or {@code data} */
     public Path dataDir() {
         return dataDir;
     }
 
+    /** @return the usage text printed by {@code --help} */
     public static String usage() {
         return String.join(System.lineSeparator(),
                 "MediTrack - clinic and appointment management",

@@ -28,6 +28,13 @@ public final class CSVUtil {
         // utility class
     }
 
+    /**
+     * Writes a CSV file with try-with-resources, replacing the file atomically.
+     *
+     * @param path   where to write
+     * @param header the column names
+     * @param rows   one array per record, same length as the header
+     */
     public static void write(Path path, String[] header, List<String[]> rows) {
         Path parent = path.toAbsolutePath().getParent();
         try {
@@ -49,6 +56,13 @@ public final class CSVUtil {
         }
     }
 
+    /**
+     * Reads a CSV file and checks its header before returning the rows.
+     *
+     * @param path           the file to read
+     * @param expectedHeader the column names the file must start with
+     * @return one array per record
+     */
     public static List<String[]> read(Path path, String[] expectedHeader) {
         List<String[]> rows = new ArrayList<>();
         if (!Files.exists(path)) {
@@ -77,6 +91,12 @@ public final class CSVUtil {
     }
 
     /** Splits one CSV line, keeping commas that sit inside double quotes. */
+    /**
+     * Splits one CSV line on commas, keeping commas inside quotes.
+     *
+     * @param line the raw line
+     * @return the fields, in order
+     */
     public static String[] parseLine(String line) {
         String[] parts = line.split(SPLIT_PATTERN, -1);
         for (int i = 0; i < parts.length; i++) {
@@ -93,6 +113,12 @@ public final class CSVUtil {
         return escaped;
     }
 
+    /**
+     * Quotes a value when it contains a comma or a quote.
+     *
+     * @param value the raw value
+     * @return the value as it is written to the file
+     */
     public static String escape(String value) {
         String safe = value == null ? "" : value;
         if (safe.contains(",") || safe.contains("\"") || safe.contains("\n")) {
@@ -101,6 +127,12 @@ public final class CSVUtil {
         return safe;
     }
 
+    /**
+     * Removes the quoting added by {@link #escape(String)}.
+     *
+     * @param value the value as read from the file
+     * @return the raw value
+     */
     public static String unescape(String value) {
         String trimmed = value.trim();
         if (trimmed.length() >= 2 && trimmed.startsWith("\"") && trimmed.endsWith("\"")) {
@@ -110,10 +142,22 @@ public final class CSVUtil {
     }
 
     /** Joins a list into one CSV cell using a pipe, so lists survive a round trip. */
+    /**
+     * Joins a list into one CSV field, separated by a pipe.
+     *
+     * @param values the values to join
+     * @return the joined field
+     */
     public static String joinList(List<String> values) {
         return values == null || values.isEmpty() ? "" : String.join("|", values);
     }
 
+    /**
+     * Splits a pipe separated CSV field back into a list.
+     *
+     * @param value the field as read from the file
+     * @return the values, in order
+     */
     public static List<String> splitList(String value) {
         List<String> result = new ArrayList<>();
         if (value == null || value.trim().isEmpty()) {

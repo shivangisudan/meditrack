@@ -17,13 +17,26 @@ public abstract class MedicalEntity implements Identifiable, Comparable<MedicalE
 
     private static final long serialVersionUID = 1L;
 
+    /** The entity id, assigned once and never changed. */
     private final String id;
+    /** When the entity was created. */
     private final LocalDateTime createdAt;
 
+    /**
+     * Creates an entity stamped with the current time.
+     *
+     * @param id the entity id, must not be empty
+     */
     protected MedicalEntity(String id) {
         this(id, LocalDateTime.now());
     }
 
+    /**
+     * Creates an entity with an explicit creation time, used when restoring saved data.
+     *
+     * @param id        the entity id, must not be empty
+     * @param createdAt when the entity was first created
+     */
     protected MedicalEntity(String id, LocalDateTime createdAt) {
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("Entity id must not be empty");
@@ -37,11 +50,16 @@ public abstract class MedicalEntity implements Identifiable, Comparable<MedicalE
         return id;
     }
 
+    /** @return when the entity was created */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    /** One-line human readable description, implemented per concrete entity. */
+    /**
+     * One-line human readable description, implemented per concrete entity.
+     *
+     * @return the description shown in lists and confirmations
+     */
     public abstract String getSummary();
 
     /**

@@ -37,34 +37,49 @@ import java.util.List;
  */
 public class PersistenceService {
 
+    /** Column names of {@code patients.csv}. */
     public static final String[] PATIENT_HEADER = {
             "id", "name", "age", "gender", "phone", "email", "line1", "city", "state", "pincode",
             "allergies", "history", "createdAt"
     };
+    /** Column names of {@code doctors.csv}. */
     public static final String[] DOCTOR_HEADER = {
             "id", "name", "age", "gender", "phone", "email", "specialization", "fee", "years",
             "available", "createdAt"
     };
+    /** Column names of {@code appointments.csv}. */
     public static final String[] APPOINTMENT_HEADER = {
             "id", "patientId", "doctorId", "slot", "status", "reason", "notes", "createdAt"
     };
 
     private final Path dataDir;
 
+    /** Creates the service for the default {@code data} folder. */
     public PersistenceService() {
         this(Paths.get(Constants.DATA_DIR));
     }
 
+    /**
+     * Creates the service for a specific folder, which the tests use with a temporary one.
+     *
+     * @param dataDir folder holding the CSV files and the snapshot
+     */
     public PersistenceService(Path dataDir) {
         this.dataDir = dataDir;
     }
 
+    /** @return the folder this service reads and writes */
     public Path dataDir() {
         return dataDir;
     }
 
     // ------------------------------------------------------------------ CSV
 
+    /**
+     * Writes every patient to {@code patients.csv}.
+     *
+     * @param patients the patients to write
+     */
     public void savePatients(List<Patient> patients) {
         List<String[]> rows = new ArrayList<>();
         for (Patient patient : patients) {
@@ -81,6 +96,11 @@ public class PersistenceService {
         CSVUtil.write(dataDir.resolve("patients.csv"), PATIENT_HEADER, rows);
     }
 
+    /**
+     * Writes every doctor to {@code doctors.csv}.
+     *
+     * @param doctors the doctors to write
+     */
     public void saveDoctors(List<Doctor> doctors) {
         List<String[]> rows = new ArrayList<>();
         for (Doctor doctor : doctors) {
@@ -96,6 +116,11 @@ public class PersistenceService {
         CSVUtil.write(dataDir.resolve("doctors.csv"), DOCTOR_HEADER, rows);
     }
 
+    /**
+     * Writes every appointment to {@code appointments.csv}.
+     *
+     * @param appointments the appointments to write
+     */
     public void saveAppointments(List<Appointment> appointments) {
         List<String[]> rows = new ArrayList<>();
         for (Appointment appointment : appointments) {
@@ -110,6 +135,14 @@ public class PersistenceService {
     }
 
     /** Loads patients and doctors into the services, then the appointments that reference them. */
+    /**
+     * Loads the three CSV files, skipping any file that is not there yet.
+     *
+     * @param patients     registry that receives the patients
+     * @param doctors      registry that receives the doctors
+     * @param appointments registry that receives the appointments
+     * @return how many records were loaded
+     */
     public int loadAll(PatientService patients, DoctorService doctors, AppointmentService appointments) {
         int loadedPatients = loadPatients(patients);
         int loadedDoctors = loadDoctors(doctors);
@@ -117,6 +150,12 @@ public class PersistenceService {
         return loadedPatients + loadedDoctors + loadedAppointments;
     }
 
+    /**
+     * Loads {@code patients.csv} into the registry.
+     *
+     * @param patients registry that receives the patients
+     * @return how many patients were loaded
+     */
     public int loadPatients(PatientService patients) {
         List<String[]> rows = CSVUtil.read(dataDir.resolve("patients.csv"), PATIENT_HEADER);
         int count = 0;
@@ -141,6 +180,12 @@ public class PersistenceService {
         return count;
     }
 
+    /**
+     * Loads {@code doctors.csv} into the registry.
+     *
+     * @param doctors registry that receives the doctors
+     * @return how many doctors were loaded
+     */
     public int loadDoctors(DoctorService doctors) {
         List<String[]> rows = CSVUtil.read(dataDir.resolve("doctors.csv"), DOCTOR_HEADER);
         int count = 0;
@@ -161,6 +206,14 @@ public class PersistenceService {
         return count;
     }
 
+    /**
+     * Loads {@code appointments.csv}, resolving the patient and doctor ids it refers to.
+     *
+     * @param patients     registry used to resolve patient ids
+     * @param doctors      registry used to resolve doctor ids
+     * @param appointments registry that receives the appointments
+     * @return how many appointments were loaded
+     */
     public int loadAppointments(PatientService patients, DoctorService doctors, AppointmentService appointments) {
         List<String[]> rows = CSVUtil.read(dataDir.resolve("appointments.csv"), APPOINTMENT_HEADER);
         int count = 0;
@@ -197,6 +250,13 @@ public class PersistenceService {
 
     // -------------------------------------------------------- serialization
 
+    /**
+     * Writes the whole clinic as one Java serialization snapshot.
+     *
+     * @param patients     registry to snapshot
+     * @param doctors      registry to snapshot
+     * @param appointments registry to snapshot
+     */
     public void saveSnapshot(PatientService patients, DoctorService doctors, AppointmentService appointments) {
         ClinicSnapshot snapshot = new ClinicSnapshot(patients.all(), doctors.all(), appointments.all());
         Path target = dataDir.resolve("clinic.ser");
@@ -211,6 +271,14 @@ public class PersistenceService {
         }
     }
 
+    /**
+     * Restores the clinic from the serialization snapshot, replacing what is in memory.
+     *
+     * @param patients     registry that receives the patients
+     * @param doctors      registry that receives the doctors
+     * @param appointments registry that receives the appointments
+     * @return how many records were restored
+     */
     public int loadSnapshot(PatientService patients, DoctorService doctors, AppointmentService appointments) {
         Path source = dataDir.resolve("clinic.ser");
         if (!Files.exists(source)) {
@@ -261,10 +329,20 @@ public class PersistenceService {
 
         private static final long serialVersionUID = 1L;
 
+        /** The patients in the snapshot. */
         private final List<Patient> patients;
+        /** The doctors in the snapshot. */
         private final List<Doctor> doctors;
+        /** The appointments in the snapshot. */
         private final List<Appointment> appointments;
 
+        /**
+         * Copies the clinic into one serializable object.
+         *
+         * @param patients     the patients to include
+         * @param doctors      the doctors to include
+         * @param appointments the appointments to include
+         */
         public ClinicSnapshot(List<Patient> patients, List<Doctor> doctors, List<Appointment> appointments) {
             this.patients = new ArrayList<>(patients);
             this.doctors = new ArrayList<>(doctors);

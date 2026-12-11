@@ -5,6 +5,11 @@ public class PatientNotFoundException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Builds the exception for a missing patient id.
+     *
+     * @param patientId the id that was looked up and not found
+     */
     public PatientNotFoundException(String patientId) {
         super("No patient found with id " + patientId);
     }

@@ -59,6 +59,12 @@ public final class TestRunner {
     private static int passed;
     private static final List<String> failures = new ArrayList<>();
 
+    /**
+     * Runs every check and exits with status 1 when one fails.
+     *
+     * @param args not used
+     * @throws Exception when a check itself throws unexpectedly
+     */
     public static void main(String[] args) throws Exception {
         validationTests();
         enumTests();

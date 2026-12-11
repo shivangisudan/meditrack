@@ -88,7 +88,7 @@ package is called `interfaces` and holds the same four types.
 | Bonus C: AI feature | `AIHelper` - symptom rules and free-slot suggestions |
 | Bonus D: streams and lambdas | `AnalyticsService` - grouping, averages, totals, sorted maps |
 | Concurrency | `DataStore` synchronized methods, `AtomicInteger` ids, `TimerTask` reminders, a threaded test |
-| Testing, JavaDoc, CLI usage | `TestRunner` (40 checks), JavaDoc on public types, `CliOptions.usage()` |
+| Testing, JavaDoc, CLI usage | `TestRunner` (40 checks), a doc comment on every public type, field and method, `CliOptions.usage()` |
 
 ## Docs
 
@@ -98,6 +98,17 @@ package is called `interfaces` and holds the same four types.
 | `docs/JVM_Report.md` | Class loader, runtime data areas, execution engine, JIT vs interpreter, write once run anywhere |
 | `docs/ARCHITECTURE.md` | Package map, class hierarchy and the design patterns in use |
 | `docs/screenshots/` | The terminal screenshots embedded in the setup instructions |
+
+## JavaDoc
+
+Every public type, field and method carries a doc comment, and the documentation builds with no
+warnings:
+
+```bash
+javadoc -d docs/api $(find src/main/java -name '*.java')
+```
+
+`docs/api` is generated output and is not committed.
 
 ## Git workflow
 
