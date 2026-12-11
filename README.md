@@ -82,7 +82,7 @@ package is called `interfaces` and holds the same four types.
 | Billing with tax and multiple strategies | `service/billing/*` |
 | Search | overloaded searches plus `Searchable.search(Predicate<T>)` |
 | Menu-driven console UI in `Main.java` | `Main.runMenu()` holds the menu loop and the choice switch; `ConsoleMenu` implements each action |
-| ArrayList, HashMap, generic store | `DataStore<T>` (LinkedHashMap), `all()` returns ArrayList, `HashMap` in `IdGenerator`/analytics |
+| ArrayList, HashMap, generic store | `DataStore<T>` is a `LinkedHashMap` so iteration keeps insertion order, `all()` returns an `ArrayList`, and the analytics counts are grouped into a plain `HashMap` before they are sorted |
 | Bonus A: file I/O and persistence | `PersistenceService` + `CSVUtil`, loaded with `--loadData` |
 | Bonus B: design patterns | Singleton (`IdGenerator` eager and lazy), Factory (`BillFactory`), Observer (`AppointmentNotifier`), Strategy (`BillingStrategy`) |
 | Bonus C: AI feature | `AIHelper` - symptom rules and free-slot suggestions |

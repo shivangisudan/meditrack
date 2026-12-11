@@ -8,6 +8,7 @@ import com.airtribe.meditrack.entity.Specialization;
 import com.airtribe.meditrack.service.billing.BillingStrategy;
 import java.time.YearMonth;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,9 +58,14 @@ public class AnalyticsService {
         return revenue;
     }
 
+    /**
+     * Patient name to visit count, counted into a plain {@link HashMap} because the
+     * order does not matter: the counts are sorted by size immediately afterwards.
+     */
     public List<String> busiestPatients(List<Appointment> appointments, int limit) {
         return appointments.stream()
                 .collect(Collectors.groupingBy(appointment -> appointment.getPatient().getName(),
+                        HashMap::new,
                         Collectors.counting()))
                 .entrySet().stream()
                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
