@@ -1,0 +1,119 @@
+# MediTrack - Clinic & Appointment Management System
+
+A console application in plain Java that runs a small clinic: doctors, patients, appointments,
+billing and reporting. It was built as the MediTrack core project for the Airtribe Backend
+Engineering Launchpad (Java track).
+
+No framework, no database, no build tool required. A JDK, `javac` and a terminal are enough.
+
+## What it does
+
+- Registers doctors and patients, with every field validated in one place.
+- Books, confirms, completes and cancels appointments, and refuses double bookings.
+- Bills a visit with three pricing rules (standard, insurance, senior citizen).
+- Saves everything to CSV and to a Java serialization snapshot, and loads it back on start.
+- Reports appointment load per doctor, average fee, revenue per specialisation and monthly counts.
+- Recommends a specialisation from a symptom description and suggests free slots.
+- Sends appointment notifications to registered observers and fires reminders on a background thread.
+
+## Quick start
+
+```bash
+./build.sh                 # compiles everything into out/
+./run.sh                   # interactive menu
+./run.sh --demo            # scripted walkthrough, no typing needed
+./run.sh --demo --save     # demo, then persist to ./data
+./run.sh --loadData        # start from the data saved earlier
+java -cp out com.airtribe.meditrack.test.TestRunner    # 40 manual tests
+```
+
+`./build.sh` needs `javac` on the PATH (JDK 11 or newer; developed and verified on JDK 17).
+`--data-dir=<path>` points the persistence layer at another folder.
+
+## Menu
+
+```
+1  List doctors                 7  Cancel appointment
+2  List patients                8  Generate bill
+3  Register patient             9  Analytics
+4  Register doctor              10 AI doctor recommendation
+5  Book appointment             11 Save all data
+6  View appointments            0  Exit
+```
+
+## Package layout
+
+```
+com.airtribe.meditrack
+├── Main.java                 entry point, reads the CLI switches
+├── cli/                      CliOptions, ClinicApplication (wiring), ConsoleMenu (the UI)
+├── constants/                Constants: tax rate, slot length, clinic hours, file paths, static config block
+├── entity/                   MedicalEntity -> Person -> Doctor, Patient; Appointment, Bill, BillSummary, enums
+├── interfaces/               Identifiable, Payable, Searchable<T>, Billable
+├── exception/                InvalidDataException, AppointmentNotFoundException, SlotUnavailableException, ...
+├── service/                  PatientService, DoctorService, AppointmentService, AnalyticsService, PersistenceService
+│   ├── billing/              BillingStrategy + three implementations, BillFactory
+│   └── notification/         AppointmentObserver, AppointmentNotifier, ConsoleAppointmentObserver, ReminderScheduler
+├── util/                     Validator, DateUtil, CSVUtil, IdGenerator, DataStore<T>, AIHelper
+└── test/                     TestRunner - the manual test suite
+```
+
+The brief names an `interface` sub-package. `interface` is a reserved word in Java, so the
+package is called `interfaces` and holds the same four types.
+
+## How the brief maps to the code
+
+| Requirement | Where it lives |
+| --- | --- |
+| JDK setup, JVM report | `docs/Setup_Instructions.md`, `docs/JVM_Report.md` |
+| Package structure | `com.airtribe.meditrack.*`, see above |
+| Access modifiers, static vs instance scope, static blocks | `Constants` (static block builds the runtime settings), `IdGenerator` (static counters) |
+| Primitive types and casting | `Validator` (int/double checks), `Bill` (double money maths), `CSVUtil` (parsing primitives) |
+| Encapsulation | private fields everywhere, setters validate through `Validator` |
+| Inheritance, `super`, `this`, constructor chaining | `MedicalEntity -> Person -> Doctor/Patient` |
+| Overloading | `PatientService.searchPatient(id)`, `searchPatient(name, partial)`, `searchPatient(age)`; same idea on `DoctorService` |
+| Overriding and dynamic dispatch | `Bill.getPayableAmount()` in `InsuranceBill`, `getSummary()` in each entity, `Billable.generateBill()` |
+| Abstract class and interfaces with default methods | `MedicalEntity`, `Payable.amountWithTax`, `Searchable.searchAll`, `Billable` |
+| Deep vs shallow copy | `Patient.clone()` and `Appointment.clone()` deep-copy the nested `Address`, `Doctor` and collections |
+| Immutable class | `BillSummary`: final class, final fields, no setters, defensive copy of line items |
+| Enums instead of strings | `Specialization`, `AppointmentStatus` (with allowed transitions) |
+| CRUD for patients and doctors | `PatientService`, `DoctorService` |
+| Appointments with status | `AppointmentService` + `AppointmentStatus` |
+| Billing with tax and multiple strategies | `service/billing/*` |
+| Search | overloaded searches plus `Searchable.search(Predicate<T>)` |
+| Menu-driven console UI | `ConsoleMenu`, started from `Main` |
+| ArrayList, HashMap, generic store | `DataStore<T>` (LinkedHashMap), `all()` returns ArrayList, `HashMap` in `IdGenerator`/analytics |
+| Bonus A: file I/O and persistence | `PersistenceService` + `CSVUtil`, loaded with `--loadData` |
+| Bonus B: design patterns | Singleton (`IdGenerator` eager and lazy), Factory (`BillFactory`), Observer (`AppointmentNotifier`), Strategy (`BillingStrategy`) |
+| Bonus C: AI feature | `AIHelper` - symptom rules and free-slot suggestions |
+| Bonus D: streams and lambdas | `AnalyticsService` - grouping, averages, totals, sorted maps |
+| Concurrency | `DataStore` synchronized methods, `AtomicInteger` ids, `TimerTask` reminders, a threaded test |
+| Testing, JavaDoc, CLI usage | `TestRunner` (40 checks), JavaDoc on public types, `CliOptions.usage()` |
+
+## Persistence
+
+`data/patients.csv`, `data/doctors.csv`, `data/appointments.csv` and `data/clinic.ser`.
+CSV rows are written with try-with-resources and are quoted when a value contains a comma or a
+quote. `--loadData` restores all three files; the snapshot is the serialization route.
+
+## Tests
+
+`TestRunner` prints one line per check and exits non-zero if anything fails:
+
+```
+Passed: 40
+Failed: 0
+```
+
+It covers validation and exception chaining, enum transitions, inheritance and dynamic dispatch,
+deep cloning, `BillSummary` immutability (including a reflection check that every field is final),
+`equals`/`hashCode`, the generic store under concurrent writers, unique ids across four threads,
+the full appointment lifecycle, slot conflicts, all billing strategies, observers, a real
+`TimerTask` reminder, CSV and serialization round trips, stream analytics, date helpers and the
+symptom rules.
+
+## Notes
+
+- Money is `double` with rounding to two decimals at every step; the exercise does not need `BigDecimal`.
+- Patient names are letters only, so the validation rule is visible in the tests.
+- The demo data is fictional.

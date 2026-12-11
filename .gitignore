@@ -1,0 +1,9 @@
+out/
+target/
+*.class
+data/*.csv
+data/*.ser
+data/*.log
+.idea/
+*.iml
+.DS_Store
